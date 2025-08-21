@@ -4,7 +4,7 @@ const LiveEarthStream = () => {
   const [videoUrl, setVideoUrl] = useState("");
 
   useEffect(() => {
-    setVideoUrl("https://www.youtube.com/embed/0FBiyFpV__g");
+    setVideoUrl("https://www.youtube.com/embed/1NnJYU17ulc");
   }, []);
 
   return (
@@ -13,6 +13,7 @@ const LiveEarthStream = () => {
         <div className="w-full max-w-[1000px] aspect-video">
           <iframe
             className="w-full h-full"
+            title="Live Earth Stream"
             src={videoUrl}
             frameBorder="0"
             allowFullScreen
