@@ -186,6 +186,7 @@ const Quiz = ({ setQuizOpen, isOpen }) => {
           {quizQuestions[quizStep].options.map((opt, i) => (
             <motion.button
               key={i}
+              disabled={showAnswer}
               onClick={() => handleQuizAnswer(opt)}
               className={`p-2 rounded-md block w-full mt-1 ${
                 showAnswer && opt === quizQuestions[quizStep].answer ? "bg-green-500" : 
