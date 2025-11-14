@@ -36,7 +36,7 @@ const Navbar = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     if (query.trim()) {
-      navigate(`/search?q=${query}`);
+      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
       setIsOpen(false);
     }
   };
