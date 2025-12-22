@@ -6,7 +6,7 @@
 [![Demo](https://img.shields.io/badge/Demo-Live-brightgreen.svg)](https://nasa-center.vercel.app/)
 
 ## ✨ Overview
-NASA Center is a **frontend React-based web application** that integrates multiple NASA APIs to provide real-time space data. It offers users a visually immersive and interactive experience with space exploration, including **3D visualizations, live Earth streams, AI assistant powered by Gemini and NASA APIs, and educational quizzes**.
+NASA Center is a **React web application with serverless API functions** that integrates multiple NASA APIs to provide real-time space data. It offers users a visually immersive and interactive experience with space exploration, including **3D visualizations, live Earth streams, AI assistant powered by Gemini, Groq, OpenRouter, and NASA APIs, and educational quizzes**.
 
 ## 🌐 Demo
 Experience NASA Center live: [https://nasa-center.vercel.app/](https://nasa-center.vercel.app/)
@@ -16,7 +16,8 @@ Experience NASA Center live: [https://nasa-center.vercel.app/](https://nasa-cent
 - **Image Gallery & Filtering:** View and filter NASA's space images with date-based search (APOD, Mars Rover, etc.)
 - **Live Earth Stream:** Watch Earth from space in real-time via official NASA feeds
 - **3D Solar System Visualization:** Interactive 3D representation of the solar system using NASA's Eyes web integration
-- **AI-powered Virtual Assistant:** Chatbot for space-related queries powered by Gemini Pro and NASA APIs
+- **AI-powered Virtual Assistant:** Chatbot that answers only space, NASA, and website questions, uses live NASA data, and switches to another AI provider when one reaches its limit
+- **Cached NASA Data:** API responses are cached on the server, with backup sources for when a NASA API is down
 - **Responsive Design:** Fully responsive layout that works on mobile, tablet, and desktop devices
 - **Dark Mode Support:** Enhanced accessibility and user experience with toggle between light/dark themes
 - **Interactive Space Quiz:** Educational quizzes to test and expand space knowledge
@@ -29,20 +30,24 @@ Experience NASA Center live: [https://nasa-center.vercel.app/](https://nasa-cent
 - **React 19** - UI Framework
 - **Tailwind CSS** - Styling
 - **Framer Motion** - Animations
-- **Axios** - API Requests
 - **React Router v7** - Routing
 - **React Three Fiber/Drei** - 3D Visualizations
 - **Lucide React** - Icon Library
 
 ### AI Integration
-- **Google Generative AI (Gemini Pro)** - Powers the AI chatbot
+The chatbot tries these providers in order and moves to the next one if a request fails:
+
+1. **Google Gemini**
+2. **Groq**
+3. **OpenRouter**
 
 ### APIs Used
 - **NASA APIs:**
   - APOD (Astronomy Picture of the Day)
-  - Mars Rover Photos
+  - Mars Rover Raw Images
   - EPIC (Earth Polychromatic Imaging Camera)
   - NEO (Near-Earth Object)
+  - NASA Image and Video Library
   - NASA Live Events & News Feeds
 
 ## 💻 Installation
@@ -60,13 +65,19 @@ Experience NASA Center live: [https://nasa-center.vercel.app/](https://nasa-cent
 
 3. **Set up environment variables**
    
-   Create a `.env` file in the root directory with your NASA API and Google Gemini API keys:
+   Create a `.env` file in the root directory with your API keys:
    ```
-   REACT_APP_NASA_API_KEY=your_nasa_api_key
-   REACT_APP_GEMINI_API_KEY=your_gemini_api_key
+   NASA_API_KEY=your_nasa_api_key
+   GEMINI_API_KEY=your_gemini_api_key
+   GROQ_API_KEY=your_groq_api_key
+   OPENROUTER_API_KEY=your_openrouter_api_key
    ```
    - Get a NASA API key at: [https://api.nasa.gov/](https://api.nasa.gov/)
    - Get a Gemini API key at: [https://ai.google.dev/](https://ai.google.dev/)
+   - Get a Groq API key at: [https://console.groq.com/keys](https://console.groq.com/keys)
+   - Get an OpenRouter API key at: [https://openrouter.ai/keys](https://openrouter.ai/keys)
+
+   The keys are only used by the functions in `api/`, so they are never sent to the browser. One AI key is enough for the chatbot to work. To use other models, set `GEMINI_MODEL`, `GROQ_MODEL`, or `OPENROUTER_MODEL` (separate several models with commas).
 
 4. **Start the development server**
    ```bash
@@ -92,9 +103,10 @@ After starting the development server, open [http://localhost:3000](http://local
 NASA Center leverages several NASA APIs to provide data:
 
 - **APOD API**: Provides the Astronomy Picture of the Day
-- **Mars Rover Photos API**: Access to photos from the Mars rovers (Curiosity, Opportunity, Spirit)
+- **Mars Raw Images**: Latest photos from the Curiosity rover
 - **EPIC API**: Earth Polychromatic Imaging Camera images
 - **NEO API**: Near-Earth Object information and tracking data
+- **NASA Image and Video Library**: Powers the search page
 
 NASA provides a generous free tier for these APIs (1,000 requests per hour).
 
@@ -102,6 +114,7 @@ NASA provides a generous free tier for these APIs (1,000 requests per hour).
 
 ```
 nasa-center/
+├── api/                 
 ├── public/              
 │   ├── data/             
 │   └── textures/        
@@ -109,7 +122,8 @@ nasa-center/
 │   ├── components/       
 │   ├── pages/         
 │   ├── routes/           
-│   └── styles/          
+│   ├── styles/          
+│   └── utils/           
 └── README.md            
 ```
 
