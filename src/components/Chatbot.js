@@ -109,11 +109,16 @@ const Chatbot = () => {
     if (window.innerWidth < 768) setIsOpen(false);
   };
 
+  const openChat = () => {
+    setIsOpen(true);
+    if (window.innerWidth < 768) setQuizOpen(false);
+  };
+
   return (
     <div className="fixed bottom-5 right-5 z-40">
-      {!isOpen && (
+      {!isOpen && !quizOpen && (
         <motion.button
-          onClick={() => setIsOpen(true)}
+          onClick={openChat}
           className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-4 rounded-full shadow-lg shadow-blue-900/50 flex items-center"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
@@ -214,7 +219,7 @@ const Chatbot = () => {
         </motion.section>
       )}
 
-      {quizOpen && <Quiz setQuizOpen={setQuizOpen} isOpen={isOpen} />}
+      {quizOpen && <Quiz onClose={() => setQuizOpen(false)} onOpenChat={openChat} isChatOpen={isOpen} />}
     </div>
   );
 };

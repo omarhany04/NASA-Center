@@ -1,205 +1,148 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { Check, MessageSquare, RotateCcw, Trophy, X } from "lucide-react";
 
-const Quiz = ({ setQuizOpen, isOpen }) => {
-  const [quizStep, setQuizStep] = useState(0);
-  const [quizScore, setQuizScore] = useState(0);
-  const [answerStatus, setAnswerStatus] = useState(null);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [quizCompleted, setQuizCompleted] = useState(false);
-  const [quizPosition, setQuizPosition] = useState({
-    position: "fixed",
-    bottom: "5rem",
-    right: "5rem"
-  });
+const ANSWER_DELAY = 1250;
 
-  // Quiz questions array
-  const quizQuestions = [
-    { question: "1. What is the largest planet in our solar system?", options: ["Earth", "Jupiter", "Mars", "Saturn"], answer: "Jupiter" },
-    { question: "2. Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Mercury", "Neptune"], answer: "Mars" },
-    { question: "3. How many moons does Earth have?", options: ["1", "2", "5", "None"], answer: "1" },
-    { question: "4. Which planet has the most moons?", options: ["Jupiter", "Saturn", "Uranus", "Neptune"], answer: "Saturn" },
-    { question: "5. What is the name of NASA's most famous space telescope?", options: ["Kepler", "Chandra", "Hubble", "James Webb"], answer: "Hubble" }
-  ];
+const QUIZ_QUESTIONS = [
+  { question: "What is the largest planet in our solar system?", options: ["Earth", "Jupiter", "Mars", "Saturn"], answer: "Jupiter" },
+  { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Mercury", "Neptune"], answer: "Mars" },
+  { question: "How many moons does Earth have?", options: ["1", "2", "5", "None"], answer: "1" },
+  { question: "Which planet has the most moons?", options: ["Jupiter", "Saturn", "Uranus", "Neptune"], answer: "Saturn" },
+  { question: "What is the name of NASA's most famous space telescope?", options: ["Kepler", "Chandra", "Hubble", "James Webb"], answer: "Hubble" },
+];
 
-  // Handle window resize to adjust quiz position
+const Quiz = ({ onClose, onOpenChat, isChatOpen }) => {
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selected, setSelected] = useState(null);
+
+  const total = QUIZ_QUESTIONS.length;
+  const isCompleted = step >= total;
+  const current = QUIZ_QUESTIONS[step];
+  const answered = selected === null ? step : step + 1;
+
+  // Show the correct answer for a moment, then move on
   useEffect(() => {
-    const handleResize = () => {
-      if (typeof window !== "undefined") {
-        const width = window.innerWidth;
-        
-        if (width < 480) {
-          // For extra small screens - position above the chat if chatbot is open
-          if (isOpen) {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "26rem",
-              right: "4px",
-              left: "4px",
-              maxHeight: "14rem"
-            });
-          } else {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "4rem",
-              right: "4px", 
-              left: "4px",
-              maxHeight: "16rem"
-            });
-          }
-        } else if (width < 640) {
-          // For small screens
-          if (isOpen) {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "28rem",
-              right: "auto",
-              left: "50%",
-              transform: "translateX(-50%)",
-              maxHeight: "16rem",
-              width: "75%"
-            });
-          } else {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "4rem",
-              right: "4px",
-              maxHeight: "18rem",
-              width: "75%"
-            });
-          }
-        } else if (width < 768) {
-          // For medium screens
-          if (isOpen) {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "4rem",
-              right: "calc(18rem + 32px)", 
-              maxHeight: "20rem"
-            });
-          } else {
-            setQuizPosition({
-              position: "fixed",
-              bottom: "4rem",
-              right: "4rem",
-              maxHeight: "20rem"
-            });
-          }
-        } else {
-          // For larger screens 
-          setQuizPosition({
-            position: "fixed",
-            bottom: "4rem",
-            right: isOpen ? "calc(24rem + 48px)" : "4rem", 
-            maxHeight: "24rem"
-          });
-        }
-      }
-    };
+    if (selected === null) return undefined;
 
-    // Initial position setup
-    handleResize();
-    
-    // Add resize listener
-    window.addEventListener("resize", handleResize);
-    
-    // Cleanup
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [isOpen]);
+    const timeout = setTimeout(() => {
+      setSelected(null);
+      setStep((prevStep) => prevStep + 1);
+    }, ANSWER_DELAY);
 
-  // Get quiz dimensions based on screen size
-  const getQuizDimensions = () => {
-    if (typeof window !== "undefined") {
-      const width = window.innerWidth;
-      if (width < 480) return "w-11/12 mx-auto max-h-68"; // extra small screens
-      if (width < 640) return "w-3/4 max-h-72"; // small screens
-      return "w-72 max-h-80"; // medium and large screens
-    }
-    return "w-72 max-h-80"; // default
-  };
+    return () => clearTimeout(timeout);
+  }, [selected]);
 
-  const handleQuizAnswer = (selectedOption) => {
-    setShowAnswer(true);
-
-    if (selectedOption === quizQuestions[quizStep].answer) {
-      setQuizScore(prevScore => prevScore + 1);
-      setAnswerStatus("correct");
-    } else {
-      setAnswerStatus("wrong");
-    }
-
-    setTimeout(() => {
-      setShowAnswer(false);
-      setAnswerStatus(null);
-
-      if (quizStep + 1 < quizQuestions.length) {
-        setQuizStep(prevStep => prevStep + 1);
-      } else {
-        setQuizCompleted(true); 
-      }
-    }, 1250);
+  const handleAnswer = (option) => {
+    if (selected !== null) return;
+    setSelected(option);
+    if (option === current.answer) setScore((prevScore) => prevScore + 1);
   };
 
   const restartQuiz = () => {
-    setQuizStep(0);
-    setQuizScore(0);
-    setQuizCompleted(false);
+    setStep(0);
+    setScore(0);
   };
 
-  // Dynamic styles for the quiz container based on calculated position
-  const quizContainerStyles = {
-    position: quizPosition.position,
-    bottom: quizPosition.bottom,
-    right: quizPosition.right,
-    left: quizPosition.left,
-    transform: quizPosition.transform
+  const getOptionStyle = (option) => {
+    if (selected === null) return "border-blue-500/30 bg-gray-800 hover:border-blue-400 hover:bg-blue-600/30";
+    if (option === current.answer) return "border-green-400 bg-green-600/30";
+    if (option === selected) return "border-red-400 bg-red-600/30";
+    return "border-blue-500/20 bg-gray-800 opacity-50";
+  };
+
+  const getResultText = () => {
+    if (score === total) return "Perfect score! You're ready for launch. 🚀";
+    if (score >= total / 2) return "Great job, space explorer! 🌌";
+    return "Keep exploring and try again! 🔭";
   };
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      className={`bg-gray-800 text-white p-3 rounded-lg shadow-lg ${getQuizDimensions()} z-20 overflow-y-auto`}
-      style={quizContainerStyles}
+      aria-label="Space Quiz"
+      className={`[color-scheme:dark] fixed inset-x-2 bottom-2 sm:left-auto sm:right-4 sm:bottom-4 sm:w-96 max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] flex flex-col overflow-hidden rounded-2xl border border-blue-500/30 bg-gray-900 text-white text-left shadow-2xl shadow-black/60 ${
+        isChatOpen ? "md:right-[26rem] md:w-80 lg:w-96" : ""
+      }`}
     >
-      <div className="flex justify-between items-center mb-2">
-        <h3 className="text-base sm:text-lg font-bold">🧑‍🚀 Space Quiz</h3>
-        <button onClick={() => setQuizOpen(false)} className="text-gray-400 hover:text-white">
-          <X size={18} />
-        </button>
-      </div>
-
-      {quizCompleted ? (
-        <div className="text-center">
-          <h2 className="text-xl font-bold">🎉 Quiz Completed!</h2>
-          <p className="text-lg">Your Score: {quizScore} / {quizQuestions.length}</p>
-          <button onClick={restartQuiz} className="mt-3 bg-teal-500 text-white p-2 rounded-md w-full">↻ Restart Quiz</button>
-          <button onClick={() => setQuizOpen(false)} className="mt-2 text-gray-400 underline text-sm">Close</button>
-        </div>
-      ) : (
-        <>
-          <p className="text-lg font-bold mb-2 break-words">{quizQuestions[quizStep].question}</p>
-          {quizQuestions[quizStep].options.map((opt, i) => (
-            <motion.button
-              key={i}
-              disabled={showAnswer}
-              onClick={() => handleQuizAnswer(opt)}
-              className={`p-2 rounded-md block w-full mt-1 ${
-                showAnswer && opt === quizQuestions[quizStep].answer ? "bg-green-500" : 
-                showAnswer && answerStatus === "wrong" && opt !== quizQuestions[quizStep].answer ? "bg-red-500" : "bg-gray-700"
-              }`}
-              whileTap={{ scale: 0.9 }}
+      <header className="flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-blue-900 to-indigo-900 px-4 py-3">
+        <h3 className="whitespace-nowrap text-base min-[360px]:text-lg font-bold">🧑‍🚀 Space Quiz</h3>
+        <div className="flex items-center gap-2">
+          {!isChatOpen && (
+            <button
+              onClick={onOpenChat}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20 transition-colors"
             >
-              {opt}
-            </motion.button>
-          ))}
-        </>
-      )}
-    </motion.div>
+              <MessageSquare size={14} /> NASA Bot
+            </button>
+          )}
+          <button
+            onClick={onClose}
+            className="rounded-full p-1.5 text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+            aria-label="Close quiz"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+        {isCompleted ? (
+          <div className="flex flex-col items-center py-2 text-center">
+            <span className="rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 p-4">
+              <Trophy size={32} />
+            </span>
+            <h4 className="mt-4 text-xl font-bold">Quiz Completed!</h4>
+            <p className="mt-1 text-3xl font-bold text-blue-300">
+              {score} / {total}
+            </p>
+            <p className="mt-2 text-sm text-gray-300">{getResultText()}</p>
+            <button
+              onClick={restartQuiz}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-medium hover:bg-blue-500 transition-colors"
+            >
+              <RotateCcw size={16} /> Restart Quiz
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex justify-between text-xs text-gray-400">
+              <span>Question {step + 1} of {total}</span>
+              <span>Score: {score}</span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500"
+                style={{ width: `${(answered / total) * 100}%` }}
+              />
+            </div>
+
+            <p className="mt-4 flex min-h-[3rem] items-center break-words text-base font-semibold leading-6">{current.question}</p>
+
+            <div className="mt-3 space-y-2">
+              {current.options.map((option) => (
+                <motion.button
+                  key={`${step}-${option}`}
+                  disabled={selected !== null}
+                  onClick={() => handleAnswer(option)}
+                  className={`flex min-h-[2.875rem] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${getOptionStyle(option)}`}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  {option}
+                  {selected !== null && option === current.answer && <Check size={18} className="shrink-0 text-green-400" />}
+                  {selected === option && option !== current.answer && <X size={18} className="shrink-0 text-red-400" />}
+                </motion.button>
+              ))}
+            </div>
+            <p className="sr-only" role="status">
+              {selected !== null && (selected === current.answer ? "Correct" : `Wrong. The answer is ${current.answer}`)}
+            </p>
+          </>
+        )}
+      </div>
+    </motion.section>
   );
 };
 
